@@ -260,6 +260,20 @@ details.more[open] summary{margin-bottom:12px}
     </div>
   </div>
   <div class="stack">
+
+    <section class="card">
+      <details class="more keybox" id="keyBox" style="border-top:0;padding-top:0">
+        <summary>API 키 설정</summary>
+        <div class="form">
+          <div class="row">
+            <input type="password" id="key" placeholder="KIE API 키 붙여 넣기" autocomplete="off">
+            <button class="btn ghost" id="saveKey">저장</button>
+            <button class="btn ghost" id="balBtn">잔액 조회</button>
+          </div>
+          <span class="cnt">이 기기 브라우저에만 저장됩니다. 키 발급: kie.ai/api-key</span>
+        </div>
+      </details>
+    </section>
     <section class="card">
       <div class="step"><span class="n">1</span><h2>무슨 노래?</h2></div>
       <p class="hint">주제를 한 줄 쓰면 가사 후보가 나옵니다. 하나 고르면 제목·스타일까지 채워져요. (0.4~0.8크레딧)</p>
@@ -303,20 +317,6 @@ details.more[open] summary{margin-bottom:12px}
         <span class="status" id="msg"></span>
         <div id="out"><div class="empty">아직 만든 곡이 없습니다.</div></div>
       </div>
-    </section>
-
-    <section class="card">
-      <details class="more keybox" id="keyBox" style="border-top:0;padding-top:0">
-        <summary>API 키 설정</summary>
-        <div class="form">
-          <div class="row">
-            <input type="password" id="key" placeholder="KIE API 키 붙여 넣기" autocomplete="off">
-            <button class="btn ghost" id="saveKey">저장</button>
-            <button class="btn ghost" id="balBtn">잔액 조회</button>
-          </div>
-          <span class="cnt">이 기기 브라우저에만 저장됩니다. 키 발급: kie.ai/api-key</span>
-        </div>
-      </details>
     </section>
   </div>
 </div>
