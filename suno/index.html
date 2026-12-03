@@ -238,11 +238,11 @@ b,strong{font-weight:700}
     </section>
 
     <section class="card">
-      <div class="card-head"><h2>자동 생성</h2><div class="desc">주제만 쓰면 가사를 지어 줍니다. 가사 0.4크레딧, 스타일 다듬기 0.4크레딧.</div></div>
+      <div class="card-head"><h2>자동 생성</h2><div class="desc">주제만 쓰면 제목·가사·스타일을 채워 줍니다. 가사 0.4크레딧(스타일이 안 딸려 오면 다듬기 0.4크레딧 추가).</div></div>
       <div class="form">
         <div class="keyrow">
           <input type="text" id="topic" maxlength="200" placeholder="예: 강아지랑 공원에서 뛰어노는 신나는 동요">
-          <button class="btn ghost" id="genLyrics">가사 만들기</button>
+          <button class="btn ghost" id="genLyrics">가사·스타일 만들기</button>
           <button class="btn ghost" id="genStyle">스타일 다듬기</button>
         </div>
         <span class="status" id="genMsg"></span>
@@ -369,9 +369,14 @@ $('genLyrics').onclick=async()=>{
     const r=await waitTask(d.taskId);
     const list=((r.resultObject||r).lyricsData||[]).filter(x=>x.text);
     if(!list.length)throw new Error('가사가 비어 있습니다.');
-    gmsg(`가사 ${list.length}개가 나왔습니다. 마음에 드는 것을 고르세요.`,'green');
+    gmsg(`가사 ${list.length}개가 나왔습니다. 마음에 드는 것을 고르면 스타일까지 채웁니다.`,'green');
     $('genOut').innerHTML=list.map((x,i)=>`<div class="track" style="grid-template-columns:1fr"><div><h3>${esc(x.title||'가사 '+(i+1))}</h3><pre style="white-space:pre-wrap;font:inherit;font-size:14px;color:var(--ink-2);max-height:220px;overflow:auto;margin:8px 0">${esc(x.text)}</pre><button class="btn ghost" data-i="${i}">이 가사 쓰기</button></div></div>`).join('');
-    $('genOut').querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>{const x=list[+b.dataset.i];$('lyrics').value=x.text;if(x.title&&!$('title').value.trim())$('title').value=x.title;['lyrics','title'].forEach(id=>store.set('suno-'+id,$(id).value));counts();gmsg('가사를 넣었습니다.','green');$('lyrics').scrollIntoView({behavior:'smooth',block:'center'})});
+    $('genOut').querySelectorAll('button[data-i]').forEach(b=>b.onclick=async()=>{const x=list[+b.dataset.i];$('lyrics').value=x.text;if(x.title)$('title').value=x.title;
+      const tags=Array.isArray(x.tags)?x.tags.join(', '):(x.tags||'');
+      if(tags){$('style').value=String(tags).slice(0,1000)}
+      ['lyrics','title','style'].forEach(id=>store.set('suno-'+id,$(id).value));counts();
+      if(tags)gmsg('가사·제목·스타일을 넣었습니다.','green');
+      else{$('style').value='';await $('genStyle').onclick();}$('lyrics').scrollIntoView({behavior:'smooth',block:'center'})});
   }catch(e){gmsg(e.message,'red')}
   finally{$('genLyrics').disabled=false;balance()}
 };
