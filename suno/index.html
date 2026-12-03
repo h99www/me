@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>수노 노래 만들기</title>
+<style>
+/* clean-html 기본 스타일 — 흰 바탕, 파란 포인트 하나, 크고 굵은 글자, 둥근 카드.
+   이 파일을 통째로 <style> 안에 넣어 씁니다(외부 링크 없이 한 파일로 열리게). */
+
+/* ───── 1. 토큰 ───── */
+:root{
+  --bg:#F2F4F6; --surface:#FFFFFF; --surface-2:#F9FAFB; --surface-3:#F2F4F6;
+  --ink:#191F28; --ink-2:#4E5968; --ink-3:#8B95A1; --line:#E5E8EB; --line-2:#F2F4F6;
+  --blue:#3182F6; --blue-2:#1B64DA; --blue-weak:#E8F3FF; --blue-mid:#C9E2FF;
+  --green:#03A66A; --green-weak:#E3F7EE;
+  --red:#F04452; --red-weak:#FFEEF0;
+  --orange:#F08C00; --orange-weak:#FFF4E0;
+  --purple:#7B61FF; --purple-weak:#F0EDFF;
+  --shadow:0 1px 2px rgba(0,23,51,.04),0 8px 24px rgba(0,23,51,.05);
+  --shadow-lg:0 2px 4px rgba(0,23,51,.05),0 16px 40px rgba(0,23,51,.08);
+  --r-lg:24px; --r:16px; --r-sm:10px; --pill:999px;
+  --font:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0F0F12; --surface:#18181D; --surface-2:#1F1F25; --surface-3:#26262E;
+    --ink:#F2F3F5; --ink-2:#B4BAC3; --ink-3:#7D848F; --line:#2D2D36; --line-2:#24242B;
+    --blue:#4C94FF; --blue-2:#78AEFF; --blue-weak:#16273F; --blue-mid:#1F3A5F;
+    --green:#2FD08F; --green-weak:#123227; --red:#FF6B76; --red-weak:#3A1A1F;
+    --orange:#FFAE3D; --orange-weak:#3A2A12; --purple:#A08CFF; --purple-weak:#251F45;
+    --shadow:0 1px 2px rgba(0,0,0,.3); --shadow-lg:0 12px 40px rgba(0,0,0,.45);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0F0F12; --surface:#18181D; --surface-2:#1F1F25; --surface-3:#26262E;
+  --ink:#F2F3F5; --ink-2:#B4BAC3; --ink-3:#7D848F; --line:#2D2D36; --line-2:#24242B;
+  --blue:#4C94FF; --blue-2:#78AEFF; --blue-weak:#16273F; --blue-mid:#1F3A5F;
+  --green:#2FD08F; --green-weak:#123227; --red:#FF6B76; --red-weak:#3A1A1F;
+  --orange:#FFAE3D; --orange-weak:#3A2A12; --purple:#A08CFF; --purple-weak:#251F45;
+  --shadow:0 1px 2px rgba(0,0,0,.3); --shadow-lg:0 12px 40px rgba(0,0,0,.45);
+  color-scheme:dark;
+}
+
+/* ───── 2. 바탕 ───── */
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--font);letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
+a{color:var(--blue);text-decoration:none} a:hover{text-decoration:underline}
+code{font:12.5px/1.4 ui-monospace,"Cascadia Code",Consolas,monospace;background:var(--surface-3);padding:2px 6px;border-radius:6px}
+b,strong{font-weight:700}
+.muted{color:var(--ink-3)} .sub{color:var(--ink-2)}
+.num{font-variant-numeric:tabular-nums}
+
+/* ───── 3. 틀 ───── */
+.page{max-width:1240px;margin:0 auto;padding:40px 24px 80px}
+.shell{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
+.side{position:sticky;top:0;height:100vh;padding:28px 16px;background:var(--surface);border-right:1px solid var(--line-2);display:flex;flex-direction:column;gap:4px}
+.side .brand{font-weight:800;font-size:18px;padding:0 12px 20px;display:flex;align-items:center;gap:8px}
+.side .brand i{width:26px;height:26px;border-radius:8px;background:var(--blue);display:inline-block}
+.side a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;color:var(--ink-2);font-weight:600;font-size:14px}
+.side a:hover{background:var(--surface-3);text-decoration:none}
+.side a.on{background:var(--blue-weak);color:var(--blue)}
+.shell .page{max-width:none;margin:0;padding:36px 40px 80px}
+@media (max-width:900px){.shell{grid-template-columns:1fr}.side{display:none}.shell .page{padding:28px 16px 60px}}
+@media (max-width:640px){.page{padding:24px 16px 60px}}
+.stack>*+*{margin-top:20px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))} .g3{grid-template-columns:repeat(3,minmax(0,1fr))} .g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:900px){.g3,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.g2,.g3,.g4{grid-template-columns:1fr}}
+
+/* ───── 4. 머리글 ───── */
+.hero{margin-bottom:28px}
+.eyebrow{font-size:14px;font-weight:600;color:var(--ink-3);margin-bottom:8px}
+.title{font-size:40px;line-height:1.25;font-weight:800;letter-spacing:-.03em;margin:0}
+.lead{font-size:16px;color:var(--ink-2);margin:12px 0 0;max-width:760px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:var(--pill);background:var(--surface);border:1px solid var(--line);font-size:13px;font-weight:600;color:var(--ink-2)}
+.chip.blue{background:var(--blue-weak);border-color:transparent;color:var(--blue)}
+@media (max-width:640px){.title{font-size:28px}.lead{font-size:15px}}
+
+/* ───── 5. 카드 ───── */
+.card{background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:28px}
+.card.flat{box-shadow:none;border:1px solid var(--line)}
+.card-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.card-head h2{font-size:20px;font-weight:800;letter-spacing:-.02em;margin:0}
+.card-head .desc{order:3;flex-basis:100%;margin-top:-6px;font-size:14px;color:var(--ink-3)}
+.card-head .right{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.section-title{font-size:22px;font-weight:800;letter-spacing:-.02em;margin:40px 0 14px}
+@media (max-width:640px){.card{padding:20px;border-radius:20px}}
+
+/* ───── 6. 숫자 카드(KPI) ───── */
+.kpi{background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:22px 24px;position:relative;min-width:0}
+.kpi .label{font-size:14px;font-weight:600;color:var(--ink-2)}
+.kpi .value{font-size:32px;font-weight:800;letter-spacing:-.03em;line-height:1.25;margin-top:10px;font-variant-numeric:tabular-nums}
+.kpi .value small{font-size:18px;font-weight:700;color:var(--ink-2);margin-left:2px}
+.kpi .foot{font-size:13px;color:var(--ink-3);margin-top:6px}
+.kpi .ico{position:absolute;top:18px;right:18px;width:40px;height:40px;border-radius:12px;background:var(--surface-3);display:grid;place-items:center;color:var(--ink-3)}
+.kpi .ico svg{width:20px;height:20px}
+.kpi.accent{background:var(--blue);color:#fff}.kpi.accent .label,.kpi.accent .foot,.kpi.accent .value small{color:rgba(255,255,255,.8)}
+.ring{--p:0;--size:72px;width:var(--size);height:var(--size);border-radius:50%;background:conic-gradient(var(--blue) calc(var(--p)*1%),var(--surface-3) 0);display:grid;place-items:center;position:absolute;right:22px;top:50%;transform:translateY(-50%)}
+.ring::before{content:"";position:absolute;inset:7px;border-radius:50%;background:var(--surface)}
+.ring span{position:relative;font-size:15px;font-weight:800}
+
+/* ───── 7. 작은 부품 ───── */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:var(--pill);font-size:12px;font-weight:700;line-height:20px;white-space:nowrap;background:var(--surface-3);color:var(--ink-2)}
+.badge.blue{background:var(--blue-weak);color:var(--blue)} .badge.green{background:var(--green-weak);color:var(--green)}
+.badge.red{background:var(--red-weak);color:var(--red)} .badge.orange{background:var(--orange-weak);color:var(--orange)}
+.badge.purple{background:var(--purple-weak);color:var(--purple)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor}
+.btn{font:inherit;font-size:14px;font-weight:700;padding:10px 16px;border-radius:12px;border:0;background:var(--blue);color:#fff;cursor:pointer}
+.btn:hover{background:var(--blue-2)} .btn.ghost{background:var(--surface-3);color:var(--ink)} .btn.ghost:hover{background:var(--line)}
+.seg{display:inline-flex;gap:4px;padding:4px;border-radius:14px;background:var(--surface-3);flex-wrap:wrap}
+.seg button{font:inherit;font-size:13px;font-weight:700;color:var(--ink-3);border:0;background:transparent;padding:7px 14px;border-radius:10px;cursor:pointer}
+.seg button:hover{color:var(--ink)} .seg button.on{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+.select{font:inherit;font-size:13px;font-weight:600;color:var(--ink);padding:8px 34px 8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238B95A1' stroke-width='2.5'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center;appearance:none;-webkit-appearance:none;cursor:pointer}
+.bar-p{height:8px;border-radius:var(--pill);background:var(--surface-3);overflow:hidden}
+.bar-p>i{display:block;height:100%;border-radius:inherit;background:var(--blue);width:calc(var(--p,0)*1%)}
+.callout{display:flex;gap:12px;padding:16px 18px;border-radius:var(--r);background:var(--surface-2);font-size:14px;color:var(--ink-2)}
+.callout.blue{background:var(--blue-weak)} .callout.orange{background:var(--orange-weak)} .callout.red{background:var(--red-weak)}
+.callout b{color:var(--ink)}
+.callout .ic{font-size:18px;line-height:1.4}
+.facts{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.facts li{display:grid;grid-template-columns:28px 1fr;gap:12px;align-items:start;padding:16px;border-radius:var(--r);background:var(--surface-2);font-size:14px;color:var(--ink-2)}
+.facts li>.n{width:28px;height:28px;border-radius:9px;background:var(--blue-weak);color:var(--blue);font-weight:800;font-size:13px;display:grid;place-items:center}
+.facts li b{display:block;color:var(--ink);font-size:15px;margin-bottom:2px}
+
+/* ───── 8. 표 ───── */
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px;padding:0 4px}
+.table{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}
+.table th{font-size:13px;font-weight:600;color:var(--ink-3);text-align:left;padding:10px 14px;background:var(--surface-2);white-space:nowrap}
+.table th:first-child{border-radius:12px 0 0 12px}.table th:last-child{border-radius:0 12px 12px 0}
+.table td{padding:14px;border-bottom:1px solid var(--line-2);vertical-align:top}
+.table tr:last-child td{border-bottom:0}
+.table tbody tr:hover td{background:var(--surface-2)}
+.table td.num,.table th.num{text-align:right}
+.table .strong{font-weight:700}
+.heat{--h:0;background:rgba(49,130,246,calc(var(--h)*.22))!important;text-align:center;font-weight:600;font-variant-numeric:tabular-nums;border-radius:8px}
+
+/* ───── 9. 마일스톤 ───── */
+.ms{position:relative;height:150px;margin:0 56px}
+.ms-track{position:absolute;left:0;right:0;top:60px;height:4px;border-radius:4px;background:var(--surface-3)}
+.ms-done{position:absolute;left:0;top:60px;height:4px;border-radius:4px;background:var(--blue);width:calc(var(--p,0)*1%)}
+.ms-pt{position:absolute;top:52px;left:calc(var(--x)*1%);transform:translateX(-50%);text-align:center;width:110px}
+.ms-pt i{display:block;width:20px;height:20px;margin:0 auto;border-radius:50%;background:var(--surface);border:4px solid var(--blue-mid)}
+.ms-pt.done i{background:var(--blue);border-color:var(--blue-weak)}
+.ms-pt b{display:block;font-size:14px;margin-top:10px;white-space:nowrap}
+.ms-pt span{display:block;font-size:13px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.ms-pt.up{top:72px;transform:translate(-50%,-100%);display:flex;flex-direction:column-reverse}
+.ms-pt.up b{margin:0 0 0}.ms-pt.up span{margin-bottom:0}.ms-pt.up i{margin-top:10px}
+.ms-today{position:absolute;top:28px;bottom:22px;left:calc(var(--x)*1%);width:2px;background:var(--red)}
+.ms-today em{position:absolute;top:-2px;left:50%;transform:translate(-50%,-100%);font:700 11px/1 var(--font);color:#fff;background:var(--red);padding:4px 7px;border-radius:6px;white-space:nowrap}
+.ms-mo{position:absolute;bottom:0;left:calc(var(--x)*1%);transform:translateX(-50%);font-size:12px;color:var(--ink-3)}
+
+/* ───── 10. 간트 ───── */
+.gantt{--label:300px;--cols:35;min-width:920px}
+.g-row{display:grid;grid-template-columns:var(--label) 1fr;align-items:center;min-height:52px}
+.g-row+.g-row{border-top:1px solid var(--line-2)}
+.g-head{min-height:36px;position:sticky;top:0;z-index:3;background:var(--surface)}
+.g-head .g-lab{font-size:13px;color:var(--ink-3);font-weight:600}
+.g-group{min-height:40px;background:var(--surface-2);border-radius:12px;border-top:0!important;margin-top:10px}
+.g-group .g-lab{font-size:13px;font-weight:800;color:var(--ink-2)}
+.g-group+.g-row{border-top:0}
+.g-lab{padding:8px 14px;font-size:14px;font-weight:600;line-height:1.4;min-width:0}
+.g-lab small{display:block;font-size:12px;font-weight:500;color:var(--ink-3);margin-top:2px}
+.g-lab .badge{margin-left:6px;vertical-align:1px}
+.g-track{position:relative;height:100%;min-height:inherit;background-image:linear-gradient(to right,var(--line-2) 1px,transparent 1px);background-size:calc(100% / var(--cols)) 100%}
+.g-months{position:relative;height:36px}
+.g-months span{position:absolute;top:9px;left:calc(var(--x)*1%);font-size:12px;font-weight:700;color:var(--ink-3);padding-left:6px;border-left:1px solid var(--line)}
+.g-bar{position:absolute;top:50%;transform:translateY(-50%);height:14px;border-radius:var(--pill);background:var(--blue-mid);left:calc(var(--s)*1%);width:max(8px,calc((var(--e) - var(--s))*1%));overflow:hidden}
+.g-bar>i{position:absolute;left:0;top:0;bottom:0;border-radius:inherit;background:var(--blue);width:calc(var(--p,0)*1%)}
+.g-bar.done{background:var(--green)} .g-bar.muted{background:var(--surface-3)}
+.g-bar.me{box-shadow:0 0 0 2px var(--blue)}
+.g-dia{position:absolute;top:50%;left:calc(var(--s)*1%);width:14px;height:14px;background:var(--blue);transform:translate(-50%,-50%) rotate(45deg);border-radius:3px}
+.g-today{position:absolute;top:0;bottom:0;left:calc(var(--x)*1%);width:2px;background:var(--red);z-index:2;pointer-events:none;opacity:.85}
+.g-row.me .g-lab{color:var(--blue)}
+.g-row.dim{opacity:.45}
+
+/* ───── 11. 조직 상자 ───── */
+.who{padding:20px;border-radius:var(--r);background:var(--surface-2)}
+.who .role{font-size:12px;font-weight:700;color:var(--blue)}
+.who h3{margin:4px 0 6px;font-size:17px;font-weight:800}
+.who p{margin:0;font-size:13px;color:var(--ink-2)}
+.who ul{margin:10px 0 0;padding-left:16px;font-size:13px;color:var(--ink-2)}
+
+/* ───── 12. 기타 ───── */
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--ink-3);margin-top:14px}
+.legend i{display:inline-block;width:22px;height:10px;border-radius:var(--pill);vertical-align:middle;margin-right:6px}
+.theme-toggle{position:fixed;right:20px;bottom:20px;z-index:10;width:44px;height:44px;border-radius:50%;border:0;background:var(--surface);color:var(--ink);box-shadow:var(--shadow-lg);cursor:pointer;font-size:18px}
+.foot-note{font-size:13px;color:var(--ink-3);margin-top:12px}
+@media print{body{background:#fff}.card,.kpi{box-shadow:none;border:1px solid var(--line)}.theme-toggle,.side{display:none}}
+
+</style>
+<style>
+.form{display:grid;gap:14px}
+.form label{display:grid;gap:6px;font-weight:600;font-size:14px;color:var(--ink-2)}
+.form input[type=text],.form input[type=password],.form textarea,.form select{font:inherit;font-size:15px;color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-sm);padding:10px 12px;width:100%;box-sizing:border-box}
+.form textarea{min-height:200px;resize:vertical;line-height:1.6}
+.form input:focus,.form textarea:focus,.form select:focus{outline:2px solid var(--blue-mid);border-color:var(--blue)}
+.row2{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+@media(max-width:640px){.row2{grid-template-columns:1fr}}
+.cnt{font-weight:400;color:var(--ink-3);font-size:12px;margin-left:6px}
+.check{display:flex!important;align-items:center;gap:8px;grid-template-columns:none!important}
+.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.status{font-size:14px;color:var(--ink-2)}
+.track{display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.track:first-child{border-top:0}
+.track img{width:96px;height:96px;border-radius:var(--r-sm);object-fit:cover;background:var(--surface-3)}
+.track audio{width:100%;margin:8px 0}
+.track h3{margin:0;font-size:16px}
+.keyrow{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="hero">
+    <div class="eyebrow">KIE · Suno V6</div>
+    <h1 class="title">수노 노래 만들기</h1>
+    <p class="lead">제목·스타일·가사를 넣고 만들기를 누르면 곡이 나옵니다. 1회 12크레딧.</p>
+  </div>
+  <div class="stack">
+    <div class="grid g3">
+      <div class="kpi"><div class="label">남은 잔액</div><div class="value" id="bal">-<small>크레딧</small></div><div class="foot" id="balFoot">키를 넣고 조회</div></div>
+      <div class="kpi"><div class="label">1회 비용</div><div class="value">12<small>크레딧</small></div><div class="foot">$0.06 · 가격표 기준</div></div>
+      <div class="kpi"><div class="label">상태</div><div class="value" id="stateBig" style="font-size:22px">대기</div><div class="foot" id="taskFoot">-</div></div>
+    </div>
+
+    <section class="card">
+      <div class="card-head"><h2>API 키</h2><div class="desc">이 PC 브라우저에만 저장됩니다. 키 발급: kie.ai/api-key</div></div>
+      <div class="form"><div class="keyrow">
+        <input type="password" id="key" placeholder="KIE API 키 붙여 넣기" autocomplete="off">
+        <button class="btn ghost" id="saveKey">저장</button>
+        <button class="btn ghost" id="balBtn">잔액 조회</button>
+      </div></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>곡 정보</h2></div>
+      <div class="form">
+        <label>제목 <span class="cnt" id="cTitle">0/80</span><input type="text" id="title" maxlength="80" placeholder="예: 새벽 현장"></label>
+        <label>스타일 <span class="cnt" id="cStyle">0/1000</span><input type="text" id="style" maxlength="1000" placeholder="예: K-pop ballad, piano, warm female vocal, slow tempo"></label>
+        <label>가사 <span class="cnt" id="cLyrics">0/5000</span><textarea id="lyrics" maxlength="5000" placeholder="[Verse]&#10;...&#10;[Chorus]&#10;..."></textarea></label>
+        <div class="row2">
+          <label>모델<select id="model"><option value="V6">V6 (기본)</option><option value="V6_MINI">V6_MINI (빠름)</option><option value="V6_WILD">V6_WILD (과감)</option></select></label>
+          <label>보컬<select id="gender"><option value="">상관없음</option><option value="f">여성</option><option value="m">남성</option></select></label>
+          <label>빼고 싶은 스타일<input type="text" id="neg" placeholder="예: rap, heavy metal"></label>
+        </div>
+        <label class="check"><input type="checkbox" id="inst"> 반주만 (보컬 없음)</label>
+        <div class="actions">
+          <button class="btn" id="go">만들기 (12크레딧)</button>
+          <span class="status" id="msg"></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>결과</h2><div class="desc">파일은 14일 뒤 KIE에서 지워집니다. 마음에 들면 내려받아 두세요.</div></div>
+      <div id="out"><p class="status">아직 만든 곡이 없습니다.</p></div>
+    </section>
+  </div>
+</div>
+<button class="theme-toggle" id="tt" title="라이트/다크">◐</button>
+<script>
+(function(){const r=document.documentElement,b=document.getElementById('tt');let t=null;try{t=localStorage.getItem('clean-html-theme')}catch(e){}if(t)r.dataset.theme=t;
+b.onclick=()=>{const dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=dark?'light':'dark';try{localStorage.setItem('clean-html-theme',r.dataset.theme)}catch(e){}};})();
+</script>
+<script>
+const API='https://api.kie.ai';
+const $=id=>document.getElementById(id);
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+$('key').value=store.get('kie-key')||'';
+['title','style','lyrics','model','gender','neg'].forEach(id=>{const v=store.get('suno-'+id);if(v!==null)$(id).value=v;$(id).addEventListener('input',()=>{store.set('suno-'+id,$(id).value);counts()})});
+function counts(){$('cTitle').textContent=$('title').value.length+'/80';$('cStyle').textContent=$('style').value.length+'/1000';$('cLyrics').textContent=$('lyrics').value.length+'/5000'}
+counts();
+const key=()=>$('key').value.trim();
+const msg=(t,c)=>{$('msg').textContent=t;$('msg').style.color=c?`var(--${c})`:''};
+const setState=(t,f)=>{$('stateBig').textContent=t;if(f!==undefined)$('taskFoot').textContent=f};
+$('saveKey').onclick=()=>{store.set('kie-key',key());msg('키를 저장했습니다.','green');balance()};
+$('balBtn').onclick=balance;
+
+async function call(path,opt={}){
+  const r=await fetch(API+path,{...opt,headers:{'Authorization':'Bearer '+key(),'Content-Type':'application/json',...(opt.headers||{})}});
+  const j=await r.json().catch(()=>({code:r.status,msg:'응답을 읽지 못했습니다'}));
+  if(j.code!==200){const e=new Error(({401:'API 키가 맞지 않습니다',402:'잔액이 부족합니다',429:'요청이 너무 잦습니다. 잠시 뒤 다시'}[j.code]||'')+' ('+j.code+') '+(j.msg||''));e.code=j.code;throw e}
+  return j.data;
+}
+async function balance(){
+  if(!key()){$('balFoot').textContent='키를 먼저 넣으세요';return null}
+  try{const d=await call('/api/v1/chat/credit');$('bal').innerHTML=Number(d).toLocaleString()+'<small>크레딧</small>';$('balFoot').textContent='약 '+Math.floor(d/12)+'곡 분량';return Number(d)}
+  catch(e){$('balFoot').textContent=e.message;return null}
+}
+if(key())balance();
+
+$('go').onclick=async()=>{
+  if(!key())return msg('API 키를 먼저 넣으세요.','red');
+  const title=$('title').value.trim(),style=$('style').value.trim(),lyrics=$('lyrics').value.trim(),neg=$('neg').value.trim(),inst=$('inst').checked;
+  if(!title)return msg('제목을 넣으세요.','red');
+  if(!style&&!lyrics&&!neg)return msg('스타일이나 가사 중 하나는 넣어야 합니다.','red');
+  if(!inst&&!lyrics&&!confirm('가사가 비어 있습니다. 그래도 진행할까요?'))return;
+  const bal=await balance();
+  if(bal!==null&&bal<12)return msg('잔액이 12크레딧보다 적어 진행하지 않습니다.','red');
+  if(!confirm(`12크레딧을 사용해 "${title}"을(를) 만듭니다.${bal!==null?`\n현재 잔액: ${bal.toLocaleString()}크레딧`:''}\n진행할까요?`))return;
+  const input={custom_mode:true,instrumental:inst,model:$('model').value,title,style};
+  if(lyrics&&!inst)input.lyrics=lyrics;
+  if(neg)input.negative_tags=neg;
+  if($('gender').value&&!inst)input.vocal_gender=$('gender').value;
+  $('go').disabled=true;msg('요청을 보내는 중…');setState('요청 중','-');
+  try{
+    const d=await call('/api/v1/jobs/createTask',{method:'POST',body:JSON.stringify({model:'ai-music-api/generate',input})});
+    setState('생성 중','작업 ID '+d.taskId);msg('만드는 중입니다. 보통 1~3분 걸립니다.');
+    await poll(d.taskId);
+  }catch(e){msg(e.message,'red');setState('실패')}
+  finally{$('go').disabled=false;balance()}
+};
+async function poll(id){
+  const until=Date.now()+10*60*1000;let shown=false;
+  while(Date.now()<until){
+    await new Promise(r=>setTimeout(r,5000));
+    let d;try{d=await call('/api/v1/jobs/recordInfo?taskId='+encodeURIComponent(id))}catch(e){if(e.code===429)continue;throw e}
+    const tracks=(d.response&&d.response.data)||[];
+    if(d.state==='success'){render(tracks,true);setState('완료',`작업 ID ${id} · ${d.creditsConsumed??12}크레딧 사용`);msg('완료했습니다.','green');return}
+    if(d.state==='fail'){setState('실패');throw new Error('생성 실패: '+(d.failMsg||d.failCode||'원인 미표시'))}
+    if(!shown&&tracks.some(t=>t.stream_audio_url)){render(tracks,false);shown=true;msg('미리 듣기가 준비됐습니다. 완성본을 기다리는 중…')}
+    setState({waiting:'대기',queuing:'순서 대기',generating:'생성 중'}[d.state]||d.state);
+  }
+  throw new Error('10분이 지나도 끝나지 않았습니다. 작업 ID로 나중에 확인하세요: '+id);
+}
+function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function render(tracks,done){
+  if(!tracks.length){$('out').innerHTML='<p class="status">결과에 곡이 없습니다.</p>';return}
+  $('out').innerHTML=tracks.map((t,i)=>{
+    const src=done?(t.audio_url||t.stream_audio_url):t.stream_audio_url;
+    const dur=t.duration?` · ${Math.floor(t.duration/60)}:${String(Math.round(t.duration%60)).padStart(2,'0')}`:'';
+    return `<div class="track">${t.image_url?`<img src="${esc(t.image_url)}" alt="">`:'<div></div>'}
+      <div><h3>${esc(t.title||'곡 '+(i+1))} <span class="badge ${done?'green':'blue'}">${done?'완성':'미리 듣기'}</span><span class="cnt">${dur}</span></h3>
+      <audio controls preload="none" src="${esc(src)}"></audio>
+      ${done&&t.audio_url?`<a class="btn ghost" href="${esc(t.audio_url)}" target="_blank" rel="noopener" download>MP3 열기·내려받기</a>`:''}</div></div>`}).join('');
+}
+</script>
+</body>
+</html>
