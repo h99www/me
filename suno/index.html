@@ -238,6 +238,19 @@ b,strong{font-weight:700}
     </section>
 
     <section class="card">
+      <div class="card-head"><h2>자동 생성</h2><div class="desc">주제만 쓰면 가사를 지어 줍니다. 가사 0.4크레딧, 스타일 다듬기 0.4크레딧.</div></div>
+      <div class="form">
+        <div class="keyrow">
+          <input type="text" id="topic" maxlength="200" placeholder="예: 강아지랑 공원에서 뛰어노는 신나는 동요">
+          <button class="btn ghost" id="genLyrics">가사 만들기</button>
+          <button class="btn ghost" id="genStyle">스타일 다듬기</button>
+        </div>
+        <span class="status" id="genMsg"></span>
+        <div id="genOut"></div>
+      </div>
+    </section>
+
+    <section class="card">
       <div class="card-head"><h2>곡 정보</h2></div>
       <div class="form">
         <label>제목 <span class="cnt" id="cTitle">0/80</span><input type="text" id="title" maxlength="80" placeholder="예: 새벽 현장"></label>
@@ -257,7 +270,7 @@ b,strong{font-weight:700}
     </section>
 
     <section class="card">
-      <div class="card-head"><h2>결과</h2><div class="desc">파일은 14일 뒤 KIE에서 지워집니다. 마음에 들면 내려받아 두세요.</div></div>
+      <div class="card-head"><h2>결과</h2><div class="desc">완성된 곡은 제목·가사와 함께 기록되고, MP3는 따로 보관됩니다.</div></div>
       <div id="out"><p class="status">아직 만든 곡이 없습니다.</p></div>
     </section>
   </div>
@@ -311,7 +324,8 @@ $('go').onclick=async()=>{
   try{
     const d=await call('/api/v1/jobs/createTask',{method:'POST',body:JSON.stringify({model:'ai-music-api/generate',input})});
     setState('생성 중','작업 ID '+d.taskId);msg('만드는 중입니다. 보통 1~3분 걸립니다.');
-    await poll(d.taskId);
+    const tracks=await poll(d.taskId);
+    logSong({title,model:input.model,style,lyrics:input.lyrics||'',taskId:d.taskId,tracks:tracks.map(t=>({title:t.title,duration:t.duration,audio_url:t.audio_url||t.stream_audio_url}))});
   }catch(e){msg(e.message,'red');setState('실패')}
   finally{$('go').disabled=false;balance()}
 };
@@ -321,13 +335,61 @@ async function poll(id){
     await new Promise(r=>setTimeout(r,5000));
     let d;try{d=await call('/api/v1/jobs/recordInfo?taskId='+encodeURIComponent(id))}catch(e){if(e.code===429)continue;throw e}
     const tracks=(d.response&&d.response.data)||[];
-    if(d.state==='success'){render(tracks,true);setState('완료',`작업 ID ${id} · ${d.creditsConsumed??12}크레딧 사용`);msg('완료했습니다.','green');return}
+    if(d.state==='success'){render(tracks,true);setState('완료',`작업 ID ${id} · ${d.creditsConsumed??12}크레딧 사용`);msg('완료했습니다.','green');return tracks}
     if(d.state==='fail'){setState('실패');throw new Error('생성 실패: '+(d.failMsg||d.failCode||'원인 미표시'))}
     if(!shown&&tracks.some(t=>t.stream_audio_url)){render(tracks,false);shown=true;msg('미리 듣기가 준비됐습니다. 완성본을 기다리는 중…')}
     setState({waiting:'대기',queuing:'순서 대기',generating:'생성 중'}[d.state]||d.state);
   }
   throw new Error('10분이 지나도 끝나지 않았습니다. 작업 ID로 나중에 확인하세요: '+id);
 }
+const LOG_URL='https://script.google.com/macros/s/AKfycbzflPr0Knz4b41yr_eDQVQ_rx2NwPh_GEJ4DHZyvtSvo4eE_tL4GnxyhKfoxr6U4SQmBw/exec';
+function logSong(rec){
+  fetch(LOG_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(rec)}).catch(()=>{});
+}
+
+// 자동 생성: 가사·스타일
+const gmsg=(t,c)=>{$('genMsg').textContent=t;$('genMsg').style.color=c?`var(--${c})`:''};
+async function waitTask(id){
+  const until=Date.now()+3*60*1000;
+  while(Date.now()<until){
+    await new Promise(r=>setTimeout(r,3000));
+    let d;try{d=await call('/api/v1/jobs/recordInfo?taskId='+encodeURIComponent(id))}catch(e){if(e.code===429)continue;throw e}
+    if(d.state==='success'){let r=d.response;if(!r&&d.resultJson){try{r=JSON.parse(d.resultJson)}catch(e){}}return r||{}}
+    if(d.state==='fail')throw new Error('실패: '+(d.failMsg||d.failCode||'원인 미표시'));
+  }
+  throw new Error('3분이 지나도 끝나지 않았습니다.');
+}
+$('genLyrics').onclick=async()=>{
+  if(!key())return gmsg('API 키를 먼저 넣으세요.','red');
+  const topic=$('topic').value.trim();
+  if(!topic)return gmsg('주제를 한 줄 써 주세요.','red');
+  $('genLyrics').disabled=true;gmsg('가사를 짓는 중… (보통 30초 안팎)');$('genOut').innerHTML='';
+  try{
+    const d=await call('/api/v1/jobs/createTask',{method:'POST',body:JSON.stringify({model:'ai-music-api/generate-lyrics',input:{prompt:topic}})});
+    const r=await waitTask(d.taskId);
+    const list=((r.resultObject||r).lyricsData||[]).filter(x=>x.text);
+    if(!list.length)throw new Error('가사가 비어 있습니다.');
+    gmsg(`가사 ${list.length}개가 나왔습니다. 마음에 드는 것을 고르세요.`,'green');
+    $('genOut').innerHTML=list.map((x,i)=>`<div class="track" style="grid-template-columns:1fr"><div><h3>${esc(x.title||'가사 '+(i+1))}</h3><pre style="white-space:pre-wrap;font:inherit;font-size:14px;color:var(--ink-2);max-height:220px;overflow:auto;margin:8px 0">${esc(x.text)}</pre><button class="btn ghost" data-i="${i}">이 가사 쓰기</button></div></div>`).join('');
+    $('genOut').querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>{const x=list[+b.dataset.i];$('lyrics').value=x.text;if(x.title&&!$('title').value.trim())$('title').value=x.title;['lyrics','title'].forEach(id=>store.set('suno-'+id,$(id).value));counts();gmsg('가사를 넣었습니다.','green');$('lyrics').scrollIntoView({behavior:'smooth',block:'center'})});
+  }catch(e){gmsg(e.message,'red')}
+  finally{$('genLyrics').disabled=false;balance()}
+};
+$('genStyle').onclick=async()=>{
+  if(!key())return gmsg('API 키를 먼저 넣으세요.','red');
+  const content=$('style').value.trim()||$('topic').value.trim();
+  if(!content)return gmsg('스타일 칸이나 주제 칸에 원하는 느낌을 적어 주세요.','red');
+  $('genStyle').disabled=true;gmsg('스타일을 다듬는 중…');
+  try{
+    const d=await call('/api/v1/jobs/createTask',{method:'POST',body:JSON.stringify({model:'ai-music-api/boost-music-style',input:{content}})});
+    let text=d.result;
+    if(!text){const r=await waitTask(d.taskId);text=r.result||(r.resultObject&&r.resultObject.result)||(typeof r.data==='string'?r.data:'')}
+    if(!text)throw new Error('결과 문구를 찾지 못했습니다.');
+    $('style').value=String(text).slice(0,1000);store.set('suno-style',$('style').value);counts();gmsg('스타일 칸에 넣었습니다.','green');
+  }catch(e){gmsg(e.message,'red')}
+  finally{$('genStyle').disabled=false;balance()}
+};
+
 function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function render(tracks,done){
   if(!tracks.length){$('out').innerHTML='<p class="status">결과에 곡이 없습니다.</p>';return}
