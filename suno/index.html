@@ -195,83 +195,128 @@ b,strong{font-weight:700}
 
 </style>
 <style>
+.page{max-width:760px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:var(--pill);background:var(--surface);box-shadow:var(--shadow);font-size:14px;color:var(--ink-2)}
+.pill b{color:var(--ink);font-size:16px;font-variant-numeric:tabular-nums}
+.pill .dot{width:8px;height:8px;border-radius:50%;background:var(--ink-3)}
+.pill.run .dot{background:var(--blue);animation:pulse 1.2s infinite}
+.pill.ok .dot{background:var(--green)}
+.pill.bad .dot{background:var(--red)}
+@keyframes pulse{50%{opacity:.3}}
+@media(prefers-reduced-motion:reduce){.pill.run .dot{animation:none}}
+.step{display:flex;align-items:center;gap:10px;margin:0 0 4px}
+.step .n{width:28px;height:28px;border-radius:50%;background:var(--blue-weak);color:var(--blue);font-weight:800;display:grid;place-items:center;font-size:14px;flex:none}
+.step h2{margin:0;font-size:19px}
+.hint{margin:0 0 14px 38px;font-size:13px;color:var(--ink-3)}
 .form{display:grid;gap:14px}
 .form label{display:grid;gap:6px;font-weight:600;font-size:14px;color:var(--ink-2)}
-.form input[type=text],.form input[type=password],.form textarea,.form select{font:inherit;font-size:15px;color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-sm);padding:10px 12px;width:100%;box-sizing:border-box}
-.form textarea{min-height:200px;resize:vertical;line-height:1.6}
-.form input:focus,.form textarea:focus,.form select:focus{outline:2px solid var(--blue-mid);border-color:var(--blue)}
-.row2{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
-@media(max-width:640px){.row2{grid-template-columns:1fr}}
-.cnt{font-weight:400;color:var(--ink-3);font-size:12px;margin-left:6px}
-.check{display:flex!important;align-items:center;gap:8px;grid-template-columns:none!important}
-.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.status{font-size:14px;color:var(--ink-2)}
-.track{display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
-.track:first-child{border-top:0}
-.track img{width:96px;height:96px;border-radius:var(--r-sm);object-fit:cover;background:var(--surface-3)}
-.track audio{width:100%;margin:8px 0}
-.track h3{margin:0;font-size:16px}
-.keyrow{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center}
+.form input[type=text],.form input[type=password],.form textarea,.form select{font:inherit;font-size:15px;color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-sm);padding:12px 14px;width:100%;box-sizing:border-box;transition:border-color .15s,background .15s}
+.form textarea{min-height:220px;resize:vertical;line-height:1.7}
+.form input:focus,.form textarea:focus,.form select:focus{outline:none;border-color:var(--blue);background:var(--surface);box-shadow:0 0 0 3px var(--blue-weak)}
+.cnt{font-weight:400;color:var(--ink-3);font-size:12px;margin-left:6px;font-variant-numeric:tabular-nums}
+.lab{display:flex;justify-content:space-between;align-items:baseline}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>input{flex:1 1 240px;min-width:0}
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:640px){.row3{grid-template-columns:1fr}}
+.check{display:flex!important;align-items:center;gap:8px;font-weight:500!important}
+.status{font-size:14px;color:var(--ink-2);min-height:1.2em}
+.btn.big{width:100%;padding:16px;font-size:17px;border-radius:var(--r)}
+.btn:disabled{opacity:.5;cursor:default}
+details.more{border-top:1px solid var(--line);padding-top:12px}
+details.more summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--ink-2);list-style:none}
+details.more summary::-webkit-details-marker{display:none}
+details.more summary::before{content:"▸ ";color:var(--ink-3)}
+details.more[open] summary::before{content:"▾ "}
+details.more[open] summary{margin-bottom:12px}
+.choices{display:grid;gap:10px;margin-top:4px}
+.choice{border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;background:var(--surface-2);display:grid;gap:8px}
+.choice h3{margin:0;font-size:16px}
+.choice pre{white-space:pre-wrap;font:inherit;font-size:14px;line-height:1.6;color:var(--ink-2);max-height:180px;overflow:auto;margin:0}
+.track{display:grid;grid-template-columns:88px 1fr;gap:16px;align-items:center;padding:16px 0;border-top:1px solid var(--line)}
+.track:first-child{border-top:0;padding-top:0}
+.track img,.track .noimg{width:88px;height:88px;border-radius:var(--r);object-fit:cover;background:var(--blue-weak)}
+.track audio{width:100%;margin:10px 0 8px}
+.track h3{margin:0;font-size:16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.track>div{min-width:0}
+.status:empty{display:none}
+.track .noimg{display:grid;place-items:center;color:var(--blue);font-size:30px}
+.empty{padding:28px 0;text-align:center;color:var(--ink-3);font-size:14px}
+.keybox summary{font-size:14px}
 </style>
 </head>
 <body>
 <div class="page">
   <div class="hero">
-    <div class="eyebrow">KIE · Suno V6</div>
-    <h1 class="title">수노 노래 만들기</h1>
-    <p class="lead">제목·스타일·가사를 넣고 만들기를 누르면 곡이 나옵니다. 1회 12크레딧.</p>
+    <h1 class="title">노래 만들기</h1>
+    <p class="lead">주제를 쓰면 가사와 스타일이 채워지고, 만들기를 누르면 곡이 2개 나옵니다.</p>
+    <div class="topbar" style="margin-top:14px">
+      <div class="row">
+        <span class="pill">잔액 <b id="bal">-</b> <span id="balFoot" style="font-size:12px;color:var(--ink-3)"></span></span>
+        <span class="pill" id="statePill"><span class="dot"></span><b id="stateBig" style="font-size:14px">대기</b></span>
+      </div>
+      <span class="cnt" id="taskFoot"></span>
+    </div>
   </div>
   <div class="stack">
-    <div class="grid g3">
-      <div class="kpi"><div class="label">남은 잔액</div><div class="value" id="bal">-<small>크레딧</small></div><div class="foot" id="balFoot">키를 넣고 조회</div></div>
-      <div class="kpi"><div class="label">1회 비용</div><div class="value">12<small>크레딧</small></div><div class="foot">$0.06 · 가격표 기준</div></div>
-      <div class="kpi"><div class="label">상태</div><div class="value" id="stateBig" style="font-size:22px">대기</div><div class="foot" id="taskFoot">-</div></div>
-    </div>
-
     <section class="card">
-      <div class="card-head"><h2>API 키</h2><div class="desc">이 PC 브라우저에만 저장됩니다. 키 발급: kie.ai/api-key</div></div>
-      <div class="form"><div class="keyrow">
-        <input type="password" id="key" placeholder="KIE API 키 붙여 넣기" autocomplete="off">
-        <button class="btn ghost" id="saveKey">저장</button>
-        <button class="btn ghost" id="balBtn">잔액 조회</button>
-      </div></div>
-    </section>
-
-    <section class="card">
-      <div class="card-head"><h2>자동 생성</h2><div class="desc">주제만 쓰면 제목·가사·스타일을 채워 줍니다. 가사 0.4크레딧(스타일이 안 딸려 오면 다듬기 0.4크레딧 추가).</div></div>
+      <div class="step"><span class="n">1</span><h2>무슨 노래?</h2></div>
+      <p class="hint">주제를 한 줄 쓰면 가사 후보가 나옵니다. 하나 고르면 제목·스타일까지 채워져요. (0.4~0.8크레딧)</p>
       <div class="form">
-        <div class="keyrow">
+        <div class="row">
           <input type="text" id="topic" maxlength="200" placeholder="예: 강아지랑 공원에서 뛰어노는 신나는 동요">
-          <button class="btn ghost" id="genLyrics">가사·스타일 만들기</button>
-          <button class="btn ghost" id="genStyle">스타일 다듬기</button>
+          <button class="btn" id="genLyrics">가사·스타일 만들기</button>
         </div>
         <span class="status" id="genMsg"></span>
-        <div id="genOut"></div>
+        <div id="genOut" class="choices"></div>
       </div>
     </section>
 
     <section class="card">
-      <div class="card-head"><h2>곡 정보</h2></div>
+      <div class="step"><span class="n">2</span><h2>다듬기</h2></div>
+      <p class="hint">직접 고쳐도 됩니다. 가사의 [Verse], [Chorus] 같은 표시는 그대로 두세요.</p>
       <div class="form">
-        <label>제목 <span class="cnt" id="cTitle">0/80</span><input type="text" id="title" maxlength="80" placeholder="예: 새벽 현장"></label>
-        <label>스타일 <span class="cnt" id="cStyle">0/1000</span><input type="text" id="style" maxlength="1000" placeholder="예: K-pop ballad, piano, warm female vocal, slow tempo"></label>
-        <label>가사 <span class="cnt" id="cLyrics">0/5000</span><textarea id="lyrics" maxlength="5000" placeholder="[Verse]&#10;...&#10;[Chorus]&#10;..."></textarea></label>
-        <div class="row2">
-          <label>모델<select id="model"><option value="V6">V6 (기본)</option><option value="V6_MINI">V6_MINI (빠름)</option><option value="V6_WILD">V6_WILD (과감)</option></select></label>
-          <label>보컬<select id="gender"><option value="">상관없음</option><option value="f">여성</option><option value="m">남성</option></select></label>
-          <label>빼고 싶은 스타일<input type="text" id="neg" placeholder="예: rap, heavy metal"></label>
-        </div>
-        <label class="check"><input type="checkbox" id="inst"> 반주만 (보컬 없음)</label>
-        <div class="actions">
-          <button class="btn" id="go">만들기 (12크레딧)</button>
-          <span class="status" id="msg"></span>
-        </div>
+        <label><span class="lab">제목 <span class="cnt" id="cTitle">0/80</span></span><input type="text" id="title" maxlength="80" placeholder="예: 산골짜기 멜로디"></label>
+        <label><span class="lab">스타일 <span class="cnt" id="cStyle">0/1000</span></span><input type="text" id="style" maxlength="1000" placeholder="예: cheerful children's song, ukulele, bright female vocal"></label>
+        <div><button class="btn ghost" id="genStyle">스타일 다듬기 (0.4크레딧)</button></div>
+        <label><span class="lab">가사 <span class="cnt" id="cLyrics">0/5000</span></span><textarea id="lyrics" maxlength="5000" placeholder="[Verse]&#10;...&#10;[Chorus]&#10;..."></textarea></label>
+        <details class="more">
+          <summary>세부 설정</summary>
+          <div class="form">
+            <div class="row3">
+              <label>모델<select id="model"><option value="V6">V6 (기본)</option><option value="V6_MINI">V6_MINI (빠름)</option><option value="V6_WILD">V6_WILD (과감)</option></select></label>
+              <label>보컬<select id="gender"><option value="">상관없음</option><option value="f">여성</option><option value="m">남성</option></select></label>
+              <label>빼고 싶은 스타일<input type="text" id="neg" placeholder="예: rap, metal"></label>
+            </div>
+            <label class="check"><input type="checkbox" id="inst"> 반주만 (보컬 없음)</label>
+          </div>
+        </details>
       </div>
     </section>
 
     <section class="card">
-      <div class="card-head"><h2>결과</h2><div class="desc">완성된 곡은 제목·가사와 함께 기록되고, MP3는 따로 보관됩니다.</div></div>
-      <div id="out"><p class="status">아직 만든 곡이 없습니다.</p></div>
+      <div class="step"><span class="n">3</span><h2>만들기</h2></div>
+      <p class="hint">보통 1~3분 걸립니다. 완성된 곡은 자동으로 보관돼요.</p>
+      <div class="form">
+        <button class="btn big" id="go">노래 만들기 · 12크레딧</button>
+        <span class="status" id="msg"></span>
+        <div id="out"><div class="empty">아직 만든 곡이 없습니다.</div></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <details class="more keybox" id="keyBox" style="border-top:0;padding-top:0">
+        <summary>API 키 설정</summary>
+        <div class="form">
+          <div class="row">
+            <input type="password" id="key" placeholder="KIE API 키 붙여 넣기" autocomplete="off">
+            <button class="btn ghost" id="saveKey">저장</button>
+            <button class="btn ghost" id="balBtn">잔액 조회</button>
+          </div>
+          <span class="cnt">이 기기 브라우저에만 저장됩니다. 키 발급: kie.ai/api-key</span>
+        </div>
+      </details>
     </section>
   </div>
 </div>
@@ -290,8 +335,9 @@ function counts(){$('cTitle').textContent=$('title').value.length+'/80';$('cStyl
 counts();
 const key=()=>$('key').value.trim();
 const msg=(t,c)=>{$('msg').textContent=t;$('msg').style.color=c?`var(--${c})`:''};
-const setState=(t,f)=>{$('stateBig').textContent=t;if(f!==undefined)$('taskFoot').textContent=f};
-$('saveKey').onclick=()=>{store.set('kie-key',key());msg('키를 저장했습니다.','green');balance()};
+const setState=(t,f)=>{$('stateBig').textContent=t;if(f!==undefined)$('taskFoot').textContent=f;$('statePill').className='pill '+({'완료':'ok','실패':'bad','대기':''}[t]??'run')};
+if(!key()){$('keyBox').open=true;$('balFoot').textContent='키 설정 필요'}
+$('saveKey').onclick=()=>{store.set('kie-key',key());msg('키를 저장했습니다.','green');balance();if(key())$('keyBox').open=false};
 $('balBtn').onclick=balance;
 
 async function call(path,opt={}){
@@ -301,8 +347,8 @@ async function call(path,opt={}){
   return j.data;
 }
 async function balance(){
-  if(!key()){$('balFoot').textContent='키를 먼저 넣으세요';return null}
-  try{const d=await call('/api/v1/chat/credit');$('bal').innerHTML=Number(d).toLocaleString()+'<small>크레딧</small>';$('balFoot').textContent='약 '+Math.floor(d/12)+'곡 분량';return Number(d)}
+  if(!key()){$('balFoot').textContent='키 설정 필요';return null}
+  try{const d=await call('/api/v1/chat/credit');$('bal').textContent=Number(d).toLocaleString();$('balFoot').textContent='크레딧 · 약 '+Math.floor(d/12)+'곡';return Number(d)}
   catch(e){$('balFoot').textContent=e.message;return null}
 }
 if(key())balance();
@@ -370,7 +416,7 @@ $('genLyrics').onclick=async()=>{
     const list=((r.resultObject||r).lyricsData||[]).filter(x=>x.text);
     if(!list.length)throw new Error('가사가 비어 있습니다.');
     gmsg(`가사 ${list.length}개가 나왔습니다. 마음에 드는 것을 고르면 스타일까지 채웁니다.`,'green');
-    $('genOut').innerHTML=list.map((x,i)=>`<div class="track" style="grid-template-columns:1fr"><div><h3>${esc(x.title||'가사 '+(i+1))}</h3><pre style="white-space:pre-wrap;font:inherit;font-size:14px;color:var(--ink-2);max-height:220px;overflow:auto;margin:8px 0">${esc(x.text)}</pre><button class="btn ghost" data-i="${i}">이 가사 쓰기</button></div></div>`).join('');
+    $('genOut').innerHTML=list.map((x,i)=>`<div class="choice"><h3>${esc(x.title||'가사 '+(i+1))}</h3><pre>${esc(x.text)}</pre><div><button class="btn" data-i="${i}">이 가사로 할게요</button></div></div>`).join('');
     $('genOut').querySelectorAll('button[data-i]').forEach(b=>b.onclick=async()=>{const x=list[+b.dataset.i];$('lyrics').value=x.text;if(x.title)$('title').value=x.title;
       const tags=Array.isArray(x.tags)?x.tags.join(', '):(x.tags||'');
       if(tags){$('style').value=String(tags).slice(0,1000)}
@@ -397,11 +443,11 @@ $('genStyle').onclick=async()=>{
 
 function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function render(tracks,done){
-  if(!tracks.length){$('out').innerHTML='<p class="status">결과에 곡이 없습니다.</p>';return}
+  if(!tracks.length){$('out').innerHTML='<div class="empty">결과에 곡이 없습니다.</div>';return}
   $('out').innerHTML=tracks.map((t,i)=>{
     const src=done?(t.audio_url||t.stream_audio_url):t.stream_audio_url;
     const dur=t.duration?` · ${Math.floor(t.duration/60)}:${String(Math.round(t.duration%60)).padStart(2,'0')}`:'';
-    return `<div class="track">${t.image_url?`<img src="${esc(t.image_url)}" alt="">`:'<div></div>'}
+    return `<div class="track">${t.image_url?`<img src="${esc(t.image_url)}" alt="">`:'<div class="noimg">♪</div>'}
       <div><h3>${esc(t.title||'곡 '+(i+1))} <span class="badge ${done?'green':'blue'}">${done?'완성':'미리 듣기'}</span><span class="cnt">${dur}</span></h3>
       <audio controls preload="none" src="${esc(src)}"></audio>
       ${done&&t.audio_url?`<a class="btn ghost" href="${esc(t.audio_url)}" target="_blank" rel="noopener" download>MP3 열기·내려받기</a>`:''}</div></div>`}).join('');
